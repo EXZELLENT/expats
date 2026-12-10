@@ -12,6 +12,7 @@ import Community, { Boundaries } from './components/Community.jsx';
 import Employers from './components/Employers.jsx';
 import Footer, { CtaBand } from './components/Footer.jsx';
 import { BookingModal, JoinModal } from './components/Modals.jsx';
+import Reach from './components/Reach.jsx';
 import { useReducedMotion } from './components/ui.jsx';
 
 const EMPLOYER_TARGETS = { employers: 'employers-top', 'employers-top': 'employers-top', routes: 'routes', pricing: 'pricing' };
@@ -98,6 +99,7 @@ export default function App() {
             <Tools city={city} setCity={setCity} onBook={openBook} onJoin={openJoin} />
             <Studio cvChecks={cvChecks} setCvChecks={setCvChecks} onBook={openBook} />
             <Community onJoin={openJoin} onBook={openBook} />
+            <Reach />
             <Boundaries />
             <CtaBand onBook={openBook} onJoin={openJoin} />
           </>

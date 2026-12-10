@@ -11,11 +11,16 @@
   "dependencies": {
     "lucide-react": "0.468.0",
     "react": "18.3.1",
-    "react-dom": "18.3.1"
+    "react-dom": "18.3.1",
+    "three": "0.187.0"
   },
   "devDependencies": {
+    "d3-geo": "3.1.2",
     "esbuild": "0.24.2",
+    "i18n-iso-countries": "7.14.0",
     "postcss": "8.5.34",
-    "tailwindcss": "3.4.17"
+    "tailwindcss": "3.4.17",
+    "topojson-client": "3.1.0",
+    "world-atlas": "2.0.2"
   }
 }

@@ -15,6 +15,8 @@ export const LINKS = {
   jobboard: 'https://www.arbeitsagentur.de/jobsuche',
 };
 export const EMAIL = 'expats@exzellent.co';
+/** Web3Forms access key (same account as Sprach Café). Public by design: it can only deliver to that inbox. */
+export const WEB3FORMS_KEY = 'b40366d5-7a75-413f-aa33-ed6a06e05c46';
 
 /* Figures that change every year. Checked 10 Dec 2026. */
 export const FIGURES = {
@@ -31,17 +33,41 @@ export const FIGURES = {
 
 /* ------------------------------------------------------------------ hero */
 export const GREETINGS = [
-  { text: 'Willkommen', lang: 'de', name: 'German' },
-  { text: 'Welcome', lang: 'en', name: 'English' },
-  { text: 'Bienvenido', lang: 'es', name: 'Spanish' },
-  { text: 'أهلاً بك', lang: 'ar', name: 'Arabic', dir: 'rtl' },
-  { text: 'स्वागत है', lang: 'hi', name: 'Hindi' },
-  { text: 'Hoş geldiniz', lang: 'tr', name: 'Turkish' },
-  { text: 'Ласкаво просимо', lang: 'uk', name: 'Ukrainian' },
-  { text: 'Bem-vindo', lang: 'pt', name: 'Portuguese' },
-  { text: 'Maligayang pagdating', lang: 'fil', name: 'Filipino' },
-  { text: 'Chào mừng', lang: 'vi', name: 'Vietnamese' },
+  { text: 'Willkommen in Deutschland', lang: 'de', name: 'German', line: 'Every expert here was new once' },
+  { text: 'Welcome to Germany', lang: 'en', name: 'English', line: 'Your experience counts here' },
+  { text: 'जर्मनी में आपका स्वागत है', lang: 'hi', name: 'Hindi', line: 'Bring your skills, we bring the map' },
+  { text: 'Bienvenido a Alemania', lang: 'es', name: 'Spanish', line: 'Small steps still move you forward' },
+  { text: 'أهلاً بك في ألمانيا', lang: 'ar', name: 'Arabic', dir: 'rtl', line: 'Ask early, worry less' },
+  { text: 'ജർമ്മനിയിലേക്ക് സ്വാഗതം', lang: 'ml', name: 'Malayalam', line: 'Home is something you build' },
+  { text: "Almanya'ya hoş geldiniz", lang: 'tr', name: 'Turkish', line: 'You do not have to do this alone' },
+  { text: 'Ласкаво просимо до Німеччини', lang: 'uk', name: 'Ukrainian', line: 'New city, steady steps' },
+  { text: 'Maligayang pagdating sa Germany', lang: 'fil', name: 'Filipino', line: 'Your skills are wanted here' },
+  { text: 'Bem-vindo à Alemanha', lang: 'pt', name: 'Portuguese', line: 'Forms first, then the good part' },
+  { text: 'Chào mừng bạn đến Đức', lang: 'vi', name: 'Vietnamese', line: 'One checklist at a time' },
 ];
+
+/** Hero photo card, in order. Files live in src/photos (credits in src/data/photos.js). */
+export const HERO_SLIDES = [
+  { photo: 'berlin', place: 'Berlin' },
+  { photo: 'frankfurt', place: 'Frankfurt am Main' },
+  { photo: 'cottbus', place: 'Cottbus, our home base' },
+  { photo: 'munich', place: 'Munich' },
+  { photo: 'hamburg', place: 'Hamburg' },
+  { photo: 'leipzig', place: 'Leipzig' },
+];
+
+/** Globe: German cities we cover (lat, lon). */
+export const GLOBE_CITIES = [
+  { id: 'cottbus', name: 'Cottbus', lat: 51.756, lon: 14.333, home: true },
+  { id: 'berlin', name: 'Berlin', lat: 52.52, lon: 13.405 },
+  { id: 'hamburg', name: 'Hamburg', lat: 53.551, lon: 9.994 },
+  { id: 'munich', name: 'Munich', lat: 48.137, lon: 11.575 },
+  { id: 'frankfurt', name: 'Frankfurt', lat: 50.11, lon: 8.682 },
+  { id: 'leipzig', name: 'Leipzig', lat: 51.34, lon: 12.375 },
+];
+
+/** Globe before live data is connected: common home countries of people moving to Germany for work. */
+export const COMMON_ORIGINS = ['IN', 'TR', 'UA', 'PH', 'BR', 'NG', 'VN', 'CO', 'EG', 'PK', 'MA', 'ID', 'MX', 'KE'];
 
 export const PULSE = [
   { icon: MapPin, label: '30+ German cities covered' },
@@ -106,28 +132,28 @@ export const EXAMPLE_ANSWERS = { location: 'abroad-nonEU', field: 'health', regu
 /* ------------------------------------------------------------------ pillars */
 export const PILLARS = [
   {
-    id: 'studio', tone: 'honey', icon: FileText, tab: 'Application Studio',
+    id: 'studio', tone: 'honey', icon: FileText, tab: 'Application Studio', photo: 'paperwork', pill: 'German CV, done right',
     title: 'Career & German Application Studio',
     body: 'We rebuild your CV into a German Lebenslauf and Anschreiben, put your Zeugnisse in order, and rehearse interviews and salary talks with you.',
     points: ['Lebenslauf + Anschreiben', 'Zeugnisse in one clean PDF', 'Interview & salary rehearsal'],
     cta: { label: 'Open the studio', go: 'studio' },
   },
   {
-    id: 'german', tone: 'sage', icon: Languages, tab: 'Workplace German',
+    id: 'german', tone: 'sage', icon: Languages, tab: 'Workplace German', photo: 'people', pill: 'B1 for most jobs',
     title: 'Workplace German',
     body: 'Practical German for meetings, shifts and phone calls, matched to the level your job or recognition needs. Your plan tells you whether you need it.',
     points: ['B1 for most jobs', 'B2 for nursing & client roles', 'C1 for teaching & medicine'],
     cta: { label: 'See if I need it', go: 'copilot', lab: true },
   },
   {
-    id: 'recognition', tone: 'clay', icon: Scale, tab: 'Recognition',
+    id: 'recognition', tone: 'clay', icon: Scale, tab: 'Recognition', photo: 'signing', pill: 'Regulated or not?',
     title: 'Qualification Recognition (Anerkennung)',
     body: 'Regulated or not? ZAB statement or full recognition? We find your competent body and walk you through partial equivalence and how to close the gaps.',
     points: ['Regulated vs. non-regulated', 'anabin & ZAB statement', 'Partial recognition explained'],
     cta: { label: 'Run the Quick-Check', go: 'quickcheck' },
   },
   {
-    id: 'network', tone: 'brand', icon: Handshake, tab: 'Employer network',
+    id: 'network', tone: 'brand', icon: Handshake, tab: 'Employer network', photo: 'office', pill: 'Free for candidates',
     title: 'Employer Network & Introductions',
     body: 'A human introduction to German employers who are open to international hires and understand the paperwork. Always free for you.',
     points: ['Matched by a person, not a job board', 'Employers who know the routes', '€0 for candidates, always'],

@@ -113,12 +113,12 @@ h1, h2, h3 { text-wrap: balance; letter-spacing: -0.02em; }
   .nowrap { white-space: nowrap; }
 }
 
-.lm-a { fill: var(--brand); }
-.lm-s { fill: color-mix(in srgb, var(--brand) 66%, #000); }
-.lm-l { fill: color-mix(in srgb, var(--brand) 38%, var(--bg)); }
-.lm-h { fill: var(--honey); }
-.lm-c { fill: var(--clay); }
-.lm-g { fill: var(--sage); }
+/* Hero photo card: a slow zoom per slide, and a notch cut into the top edge so the left part reads as a raised folder tab. */
+.kenburns { animation: kenburns 9s ease-out both; transform-origin: 60% 50%; }
+@keyframes kenburns { from { transform: scale(1.02); } to { transform: scale(1.1); } }
+.stage-notch { position: absolute; top: -1px; right: -1px; width: calc(58% + 1px); height: 19px; background: var(--bg); border-bottom-left-radius: 18px; z-index: 2; }
+.stage-notch::before { content: ""; position: absolute; left: -18px; top: 0; width: 18px; height: 18px; background: radial-gradient(circle at 0 100%, transparent 17.5px, var(--bg) 18px); }
+.stage-notch::after { content: ""; position: absolute; right: 0; bottom: -18px; width: 18px; height: 18px; background: radial-gradient(circle at 0 100%, transparent 17.5px, var(--bg) 18px); }
 
 .fade-swap { animation: fadeUp .5s ease both; }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }

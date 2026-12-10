@@ -1,6 +1,7 @@
 import { ArrowRight, ArrowUpRight, Clock, Languages, Star, UserRound, Users, Video } from 'lucide-react';
 import { LINKS, PILLARS } from '../data/content.js';
 import { durationLabel, levelLabel, planToText, weekLabel } from '../lib/plan.js';
+import { Photo } from './Photo.jsx';
 import { CopyButton, Ext, Folder, Section, SectionHead } from './ui.jsx';
 
 /** Runs a plan step's shortcut. Language Lab is an outside link, so it is rendered as one. */
@@ -154,7 +155,14 @@ export function Pillars({ plan, hasPlan, go, onBook }) {
           const Icon = p.icon;
           const showLab = p.cta.lab && hasPlan && plan.needsGerman;
           return (
-            <Folder key={p.id} tone={p.tone} tab={p.tab} icon={Icon} bodyClass="flex flex-col p-5 sm:p-6">
+            <Folder key={p.id} tone={p.tone} tab={p.tab} icon={Icon} bodyClass="flex flex-col p-3 pb-5 sm:pb-6">
+              {p.photo && (
+                <div className="relative -mt-0.5 aspect-[16/10] overflow-hidden rounded-[18px] bg-surface-2">
+                  <Photo id={p.photo} sizes="(min-width: 1280px) 300px, (min-width: 640px) 45vw, 92vw" />
+                  <span className="absolute bottom-2.5 left-2.5 rounded-full bg-[color:var(--fc)] px-3 py-1 text-[12px] font-bold text-[color:var(--fi)] shadow-soft">{p.pill}</span>
+                </div>
+              )}
+              <div className="flex flex-1 flex-col px-2 pt-4 sm:px-3">
               <h3 className="text-[19px] font-extrabold leading-snug">{p.title}</h3>
               <p className="mt-2 text-[15px]">{p.body}</p>
               <ul className="mt-3 grid gap-1.5 text-[14px] font-semibold">
@@ -168,6 +176,7 @@ export function Pillars({ plan, hasPlan, go, onBook }) {
                     {p.cta.label} <ArrowRight size={16} aria-hidden="true" />
                   </button>
                 )}
+              </div>
               </div>
             </Folder>
           );

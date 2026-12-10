@@ -48,4 +48,24 @@ await fs.writeFile(path.join(root, 'dist', 'index.html'), html);
 // GitHub Pages: serve dist/ as-is on the custom domain.
 await fs.writeFile(path.join(root, 'dist', 'CNAME'), 'expats.exzellent.co\n');
 await fs.writeFile(path.join(root, 'dist', '.nojekyll'), '');
-console.log(`dist/index.html  ${(html.length / 1024).toFixed(0)} KB  (js ${(bundle.length / 1024).toFixed(0)} KB, css + fonts ${(cssOut.length / 1024).toFixed(0)} KB)`);
+// Photos stay separate files (lazy-loaded, cached) rather than being inlined.
+await fs.cp(src('photos'), path.join(root, 'dist', 'photos'), { recursive: true });
+const photoFiles = (await fs.readdir(src('photos'))).length;
+
+// The globe (three.js + land dots) is its own file, fetched only when its section scrolls near.
+const globe = await build({
+  entryPoints: [src('globe/scene.js')],
+  bundle: true,
+  minify: true,
+  write: false,
+  format: 'iife',
+  target: ['es2020'],
+  legalComments: 'none',
+  logLevel: 'warning',
+});
+const globeJs = `/* three.js (MIT, mrdoob and contributors) · land outlines: Natural Earth (public domain) */\n${globe.outputFiles[0].text}`;
+await fs.writeFile(path.join(root, 'dist', 'globe.js'), globeJs);
+// Empty visitor data until scripts/reach.mjs fills it from analytics (avoids a 404 on every visit).
+await fs.writeFile(path.join(root, 'dist', 'reach.json'), '{"scopes":null}\n');
+
+console.log(`dist/index.html  ${(html.length / 1024).toFixed(0)} KB  (js ${(bundle.length / 1024).toFixed(0)} KB, css + fonts ${(cssOut.length / 1024).toFixed(0)} KB), ${photoFiles} photo files, globe.js ${(globeJs.length / 1024).toFixed(0)} KB`);

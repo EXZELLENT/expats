@@ -1,5 +1,6 @@
 import { ArrowUpRight, Mail, MapPin, Users, Video } from 'lucide-react';
 import { EMAIL, LINKS } from '../data/content.js';
+import { PHOTOS } from '../data/photos.js';
 import { LogoMark } from './Art.jsx';
 
 export function CtaBand({ employer, onBook, onJoin }) {
@@ -71,6 +72,16 @@ export default function Footer({ onNav }) {
             <span>© 2026 Exzellent · expats.exzellent.co</span>
           </p>
         </div>
+        <details className="mt-4 text-[12.5px] text-muted">
+          <summary className="cursor-pointer font-semibold hover:text-ink">Photo credits</summary>
+          <ul className="mt-2 grid gap-x-6 gap-y-1 sm:grid-cols-2">
+            {Object.values(PHOTOS).map((p) => (
+              <li key={p.id}>
+                {p.alt}: <a href={p.source} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-ink">{p.artist}</a>, {p.licenseUrl ? <a href={p.licenseUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-ink">{p.license}</a> : p.license}, via Wikimedia Commons{/BY/.test(p.license) ? ', resized' : ''}
+              </li>
+            ))}
+          </ul>
+        </details>
       </div>
     </footer>
   );

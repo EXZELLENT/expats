@@ -16,6 +16,14 @@
 <meta property="og:title" content="Exzellent Expats · Your career and life in Germany">
 <meta property="og:description" content="A personal route plan, checklists and a free 20-minute orientation call for internationals moving to Germany. Candidates never pay.">
 <!--CSS-->
+<!-- Plausible (cookieless, same setup as www.exzellent.co and Sprachwerk). Loads only on the live domain, not in previews. -->
+<script>
+if (/(^|\.)exzellent\.co$/.test(location.hostname)) {
+  window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments); };
+  var s = document.createElement('script'); s.defer = true; s.dataset.domain = 'exzellent.co'; s.src = 'https://plausible.io/js/script.js';
+  document.head.appendChild(s);
+}
+</script>
 </head>
 <body>
 <div id="root">

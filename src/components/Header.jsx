@@ -76,7 +76,7 @@ export default function Header({ view, onNav, onBook }) {
           </nav>
 
           <div className="ml-auto flex items-center gap-2">
-            <button type="button" onClick={toggleTheme} className="grid h-11 w-11 place-items-center rounded-full border border-line hover:bg-surface-2" aria-label={theme === 'dark' ? 'Switch to warm light mode' : 'Switch to soft dark mode'} title={theme === 'dark' ? 'Light mode' : 'Dark mode'}>
+            <button type="button" onClick={toggleTheme} className="grid h-11 w-11 place-items-center rounded-full border border-line hover:bg-surface-2" aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to soft dark mode'} title={theme === 'dark' ? 'Light mode' : 'Dark mode'}>
               {theme === 'dark' ? <Sun size={19} aria-hidden="true" /> : <Moon size={19} aria-hidden="true" />}
             </button>
             <button type="button" className="btn btn-primary hidden sm:inline-flex" onClick={() => onBook()}>

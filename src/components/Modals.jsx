@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, CalendarCheck, Check, Mail, MessageCircle, Users } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarCheck, Check, LoaderCircle, Mail, MessageCircle, Send, TriangleAlert, Users } from 'lucide-react';
 import { CIRCLES, EMAIL, ROLES, TOPICS } from '../data/content.js';
 import { berlinTime, fmtDay, fmtTime, localZoneDiffers, nextWorkingDays } from '../lib/dates.js';
+import { sendForm, track } from '../lib/send.js';
 import { mailto } from '../lib/storage.js';
 import { CopyButton, Modal, Seg, StepDots } from './ui.jsx';
 
@@ -24,24 +25,44 @@ function Consent({ checked, onChange, error }) {
     <div>
       <label className="flex cursor-pointer items-start gap-3 text-[14px]">
         <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[color:var(--brand)]" />
-        <span>You may contact me about this request. My details are used for nothing else.</span>
+        <span>You may contact me about this request. My details reach our team inbox through our form service, Web3Forms, and are used for nothing else.</span>
       </label>
       {error && <p className="mt-1 text-[13px] font-semibold text-clay-ink">{error}</p>}
     </div>
   );
 }
 
-/** Final step for both forms. Nothing leaves the page by itself, so we say so and hand over the message. */
-function SendStep({ heading, summary, subject, body, onDone }) {
+/** Final step for both forms: review, send through Web3Forms, and fall back to email if that fails. */
+function SendStep({ heading, sentHeading, sentNote, summary, subject, body, payload, event, onBack, onDone }) {
+  const [state, setState] = useState('ready'); // ready | sending | sent | failed
+  const [trap, setTrap] = useState(false);
+  const send = async () => {
+    setState('sending');
+    const ok = await sendForm({ ...payload, subject, botcheck: trap });
+    setState(ok ? 'sent' : 'failed');
+    if (ok) track(event);
+  };
+
+  if (state === 'sent') {
+    return (
+      <div className="fade-swap" role="status">
+        <div className="flex items-center gap-3">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-sage text-white"><Check size={26} strokeWidth={3} aria-hidden="true" /></span>
+          <div>
+            <h3 className="text-[22px] font-extrabold leading-tight">{sentHeading}</h3>
+            <p className="text-[14px] text-muted">{sentNote}</p>
+          </div>
+        </div>
+        <p className="mt-5 rounded-2xl bg-surface p-4 text-[14px]">Nothing arrived within two working days? Check your spam folder, or write to <strong className="select-all">{EMAIL}</strong>.</p>
+        <div className="mt-5 flex justify-end"><button type="button" className="btn btn-primary btn-sm" onClick={onDone}>Done</button></div>
+      </div>
+    );
+  }
+
   return (
     <div className="fade-swap">
-      <div className="flex items-center gap-3">
-        <span className="grid h-12 w-12 place-items-center rounded-full bg-brand text-brand-on"><Check size={26} strokeWidth={3} aria-hidden="true" /></span>
-        <div>
-          <h3 className="text-[22px] font-extrabold leading-tight">{heading}</h3>
-          <p className="text-[14px] text-muted">One last tap: send it to us from your own email.</p>
-        </div>
-      </div>
+      <h3 className="text-[22px] font-extrabold leading-tight">{heading}</h3>
+      <p className="text-[14px] text-muted">Check the details, then send. A person reads every request.</p>
       <dl className="mt-5 grid gap-2 rounded-2xl bg-surface p-4 text-[15px]">
         {summary.filter(([, v]) => v).map(([k, v]) => (
           <div key={k} className="grid grid-cols-[minmax(0,110px)_minmax(0,1fr)] gap-3">
@@ -50,15 +71,26 @@ function SendStep({ heading, summary, subject, body, onDone }) {
           </div>
         ))}
       </dl>
-      <div className="mt-5 flex flex-wrap gap-2">
-        <a className="btn btn-primary" href={mailto(EMAIL, subject, body)}><Mail size={17} aria-hidden="true" /> Send by email</a>
-        <CopyButton text={`To: ${EMAIL}\nSubject: ${subject}\n\n${body}`} label="Copy request" className="btn btn-ghost" />
-      </div>
-      <p className="mt-4 text-[14px] text-muted">
-        If your email app does not open, copy the request and send it to <strong className="select-all text-ink">{EMAIL}</strong>. An advisor replies to confirm.
-      </p>
-      <div className="mt-5 flex justify-end">
-        <button type="button" className="btn btn-ghost btn-sm" onClick={onDone}>Done</button>
+      {/* Honeypot: people never see or tick this; bots that fill every field do. */}
+      <label className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+        Leave this empty <input type="checkbox" tabIndex={-1} checked={trap} onChange={(e) => setTrap(e.target.checked)} />
+      </label>
+
+      {state === 'failed' && (
+        <div className="mt-4 rounded-2xl border-[1.5px] border-[color:var(--clay)] bg-clay-soft p-4 text-[14px]" role="alert">
+          <p className="flex items-start gap-2 font-semibold text-clay-ink"><TriangleAlert size={18} className="mt-0.5 shrink-0" aria-hidden="true" /> That did not go through. Try again, or send it from your own email.</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <a className="btn btn-ghost btn-sm" href={mailto(EMAIL, subject, body)}><Mail size={15} aria-hidden="true" /> Send by email</a>
+            <CopyButton text={`To: ${EMAIL}\nSubject: ${subject}\n\n${body}`} label="Copy request" className="btn btn-ghost btn-sm" />
+          </div>
+        </div>
+      )}
+
+      <div className="mt-6 flex items-center justify-between gap-3 border-t border-line pt-4">
+        <button type="button" className="btn btn-ghost btn-sm" onClick={onBack} disabled={state === 'sending'}><ArrowLeft size={15} aria-hidden="true" /> Back</button>
+        <button type="button" className="btn btn-primary" onClick={send} disabled={state === 'sending'} aria-busy={state === 'sending'}>
+          {state === 'sending' ? <><LoaderCircle size={17} className="animate-spin" aria-hidden="true" /> Sending…</> : <><Send size={17} aria-hidden="true" /> {state === 'failed' ? 'Try again' : 'Send request'}</>}
+        </button>
       </div>
     </div>
   );
@@ -102,7 +134,7 @@ function BookingForm({ preset, onClose }) {
 
   const roleLabel = ROLES.find((r) => r.value === f.role)?.label;
   const when = slot ? `${fmtDay(days[f.day], { weekday: 'long', day: 'numeric', month: 'long' })}, ${f.time} Berlin time${showLocal ? ` (${fmtTime(slot)} your time)` : ''}` : '';
-  const subject = `Free 20-min orientation call: ${f.name.trim() || 'request'}`;
+  const subject = `[Expats] Orientation call: ${f.name.trim() || 'request'}`;
   const body = [
     `Hello Exzellent Expats team,`, '',
     `I would like a free 20-minute orientation call.`, '',
@@ -209,10 +241,21 @@ function BookingForm({ preset, onClose }) {
 
       {step === 3 && (
         <SendStep
-          heading={`Your request is ready, ${f.name.trim().split(' ')[0]}`}
-          summary={[['When', when], ['Language', f.lang === 'de' ? 'Deutsch' : 'English'], ['About you', roleLabel], ['Topics', f.topics.join(', ')]]}
+          heading={`Almost there, ${f.name.trim().split(' ')[0]}`}
+          sentHeading="Request sent"
+          sentNote={`An advisor confirms your slot by email at ${f.email.trim()}, usually within one working day.`}
+          summary={[['Name', f.name.trim()], ['Email', f.email.trim()], ['When', when], ['Language', f.lang === 'de' ? 'Deutsch' : 'English'], ['About you', roleLabel], ['Topics', f.topics.join(', ')]]}
           subject={subject}
           body={body}
+          event="Booking request"
+          payload={{
+            name: f.name.trim(), email: f.email.trim(),
+            fields: {
+              form: 'Orientation call', about: roleLabel, based_in: f.where.trim() || '-', preferred_slot: when,
+              language: f.lang === 'de' ? 'Deutsch' : 'English', topics: f.topics.join(', ') || '-', situation: f.summary.trim(),
+            },
+          }}
+          onBack={() => setStep(2)}
           onDone={onClose}
         />
       )}
@@ -223,7 +266,7 @@ function BookingForm({ preset, onClose }) {
             {step ? <><ArrowLeft size={15} aria-hidden="true" /> Back</> : 'Cancel'}
           </button>
           <button type="button" className="btn btn-primary" onClick={next}>
-            {step === 2 ? 'Prepare my request' : 'Continue'} <ArrowRight size={16} aria-hidden="true" />
+            {step === 2 ? 'Review my request' : 'Continue'} <ArrowRight size={16} aria-hidden="true" />
           </button>
         </div>
       )}
@@ -261,7 +304,7 @@ function JoinForm({ preset, onClose }) {
   };
 
   const channelLabel = f.channel === 'whatsapp' ? 'WhatsApp community' : 'Monthly email digest';
-  const subject = `Join the peer community: ${f.city}`;
+  const subject = `[Expats] Community join: ${f.city}`;
   const body = [
     'Hello Exzellent Expats team,', '',
     'I would like to join the peer community.', '',
@@ -327,10 +370,18 @@ function JoinForm({ preset, onClose }) {
 
       {step === 2 && (
         <SendStep
-          heading={`Welcome in, ${f.name.trim().split(' ')[0]}`}
-          summary={[['Circle', f.city], ['Interests', f.interests.join(', ')], ['Channel', channelLabel]]}
+          heading={`Nearly in, ${f.name.trim().split(' ')[0]}`}
+          sentHeading={`Welcome in, ${f.name.trim().split(' ')[0]}`}
+          sentNote={`We add you by hand and send your invite link to ${f.email.trim()} within two working days.`}
+          summary={[['Name', f.name.trim()], ['Email', f.email.trim()], ['Circle', f.city], ['Interests', f.interests.join(', ')], ['Channel', channelLabel]]}
           subject={subject}
           body={body}
+          event="Community join"
+          payload={{
+            name: f.name.trim(), email: f.email.trim(),
+            fields: { form: 'Peer community', city_circle: f.city, interests: f.interests.join(', ') || '-', channel: channelLabel },
+          }}
+          onBack={() => setStep(1)}
           onDone={onClose}
         />
       )}
@@ -341,7 +392,7 @@ function JoinForm({ preset, onClose }) {
             {step ? <><ArrowLeft size={15} aria-hidden="true" /> Back</> : 'Cancel'}
           </button>
           <button type="button" className="btn btn-primary" onClick={next}>
-            {step === 1 ? 'Prepare my request' : 'Continue'} <ArrowRight size={16} aria-hidden="true" />
+            {step === 1 ? 'Review my request' : 'Continue'} <ArrowRight size={16} aria-hidden="true" />
           </button>
         </div>
       )}

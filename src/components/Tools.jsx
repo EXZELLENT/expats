@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowRight, CircleCheck, FileCheck2, MapPin, Scale, Search, Users, Video } from 'lucide-react';
 import { CITIES, FIGURES, LINKS } from '../data/content.js';
+import { Photo, PhotoCredit } from './Photo.jsx';
 import { Ext, Section, SectionHead, Seg } from './ui.jsx';
 
 const Q = [
@@ -121,6 +122,10 @@ function CitySnapshot({ city, setCity, onJoin }) {
       </div>
 
       <div key={c.id} className="fade-swap flex flex-col rounded-3xl bg-surface-2 p-5 sm:p-6">
+        <div className="relative -mx-2 -mt-2 mb-4 aspect-[16/8] overflow-hidden rounded-2xl sm:-mx-3 sm:-mt-3">
+          <Photo id={c.id} sizes="(min-width: 1024px) 560px, 92vw" />
+          <PhotoCredit id={c.id} className="absolute bottom-1.5 right-2.5 rounded-full bg-black/45 px-2 py-0.5 text-[10.5px] text-white/90" />
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="chip bg-surface"><MapPin size={14} aria-hidden="true" /> {c.state}</span>
           {c.id === 'cottbus' && <span className="chip bg-honey-soft text-honey-ink">Our home base</span>}
