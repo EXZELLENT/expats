@@ -89,14 +89,5 @@ export const PHOTOS = {
     "license": "CC0",
     "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
     "source": "https://commons.wikimedia.org/wiki/File:Desks_in_an_open_office_space_(Unsplash).jpg"
-  },
-  "brunch": {
-    "id": "brunch",
-    "alt": "Friends sharing brunch",
-    "title": "Brunching with Friends (Unsplash).jpg",
-    "artist": "Ali Inay",
-    "license": "CC0",
-    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-    "source": "https://commons.wikimedia.org/wiki/File:Brunching_with_Friends_(Unsplash).jpg"
   }
 };
