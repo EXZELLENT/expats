@@ -2,16 +2,26 @@ import { useEffect, useState } from 'react';
 import { PHOTOS } from '../data/photos.js';
 import { useReducedMotion } from './ui.jsx';
 
-const src = (id, small) => `photos/${id}${small ? '-sm' : ''}.webp`;
+// build.mjs gives each photo a content-hashed name and passes the map in as __PHOTO_URLS__.
+const URLS = typeof __PHOTO_URLS__ !== 'undefined' ? __PHOTO_URLS__ : {};
+const src = (id, small) => { const k = `${id}${small ? '-sm' : ''}`; return URLS[k] ?? `photos/${k}.webp`; };
 
-/** Responsive photo from src/photos (a 820px and a 1600px WebP). */
+/**
+ * Responsive photo from src/photos (a 820px and a 1600px WebP).
+ * If a file arrives broken (the Pages CDN has served empty copies), it tries the other size,
+ * then hides itself so the card shows its plain background instead of broken-image alt text.
+ */
 export function Photo({ id, className = '', sizes = '(min-width: 1024px) 50vw, 100vw', eager = false, alt }) {
   const p = PHOTOS[id];
+  const [step, setStep] = useState(0); // 0 srcset · 1 the large file only · 2 gave up
+  if (step === 2) return null;
   return (
     <img
-      src={src(id, true)}
-      srcSet={`${src(id, true)} 820w, ${src(id)} 1600w`}
-      sizes={sizes}
+      key={step}
+      src={step === 0 ? src(id, true) : src(id)}
+      srcSet={step === 0 ? `${src(id, true)} 820w, ${src(id)} 1600w` : undefined}
+      sizes={step === 0 ? sizes : undefined}
+      onError={() => setStep((s) => s + 1)}
       alt={alt ?? p?.alt ?? ''}
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"

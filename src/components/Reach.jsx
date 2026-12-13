@@ -8,18 +8,27 @@ const regionName = (() => {
 })();
 const fmt = (n) => n.toLocaleString('en');
 
-/** Loads dist/globe.js (three.js + map data) once, on demand. */
+/**
+ * Loads the globe (three.js + map data, a content-hashed file from build.mjs) once, on demand.
+ * The Pages CDN has served empty copies of files, so a load that defines nothing is tried once more.
+ */
+const GLOBE_URL = typeof __GLOBE_URL__ !== 'undefined' ? __GLOBE_URL__ : 'globe.js';
 let globeScript;
-function loadGlobe() {
-  if (window.ExpatsGlobe) return Promise.resolve(window.ExpatsGlobe);
-  globeScript ??= new Promise((resolve, reject) => {
+function addGlobeScript(url) {
+  return new Promise((resolve, reject) => {
     const s = document.createElement('script');
-    s.src = 'globe.js';
+    s.src = url;
     s.async = true;
     s.onload = () => (window.ExpatsGlobe ? resolve(window.ExpatsGlobe) : reject(new Error('globe missing')));
-    s.onerror = () => { globeScript = undefined; reject(new Error('globe failed to load')); };
+    s.onerror = () => reject(new Error('globe failed to load'));
     document.head.appendChild(s);
   });
+}
+function loadGlobe() {
+  if (window.ExpatsGlobe) return Promise.resolve(window.ExpatsGlobe);
+  globeScript ??= addGlobeScript(GLOBE_URL)
+    .catch(() => addGlobeScript(`${GLOBE_URL}?retry=${Date.now()}`))
+    .catch((e) => { globeScript = undefined; throw e; });
   return globeScript;
 }
 
